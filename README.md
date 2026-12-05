@@ -53,7 +53,7 @@ Sheets with no label are rejected with a clear message in the job log, instead o
 ## Install on Unraid
 
 1. In **Apps** (Community Applications), search for **cups-label-crop** and click Install.
-   *Before it is listed in CA*, install the template by hand from the Unraid terminal, then use **Docker > Add Container** and pick *cups-label-crop* from the Template list:
+   To install the template by hand, run this on the Unraid terminal, then use **Docker > Add Container** and pick *cups-label-crop* from the Template list:
 
    ```bash
    wget -O /boot/config/plugins/dockerMan/templates-user/my-cups-label-crop.xml \
@@ -128,14 +128,17 @@ The installer was written so it cannot mess up a working CUPS setup:
 Download, read, dry-run, then install. Please don't pipe it into a shell.
 
 ```bash
-# 1. Get a release (or: git clone https://github.com/Dyingmisery/cups-label-crop)
-curl -fLO https://github.com/Dyingmisery/cups-label-crop/archive/refs/tags/v0.1.0.tar.gz
-sha256sum v0.1.0.tar.gz                     # must match "v0.1.0.tar.gz" under Checksums in the release notes
-tar xzf v0.1.0.tar.gz && cd cups-label-crop-0.1.0
+# 1. Get the latest release (or: git clone https://github.com/Dyingmisery/cups-label-crop)
+#    https://github.com/Dyingmisery/cups-label-crop/releases/latest
+tag=$(basename "$(curl -fsSL -o /dev/null -w '%{url_effective}' \
+  https://github.com/Dyingmisery/cups-label-crop/releases/latest)")
+curl -fLO "https://github.com/Dyingmisery/cups-label-crop/releases/download/${tag}/cups-label-crop-${tag}.tar.gz"
+curl -fLO "https://github.com/Dyingmisery/cups-label-crop/releases/download/${tag}/cups-label-crop-${tag}.tar.gz.sha256"
+sha256sum -c "cups-label-crop-${tag}.tar.gz.sha256" && \
+  tar xzf "cups-label-crop-${tag}.tar.gz" && cd "cups-label-crop-${tag}"
 
 # 2. Check the files, and read the script
 sha256sum -c addon/SHA256SUMS               # every line must say OK
-sha256sum addon/install.sh                  # must match the addon/install.sh line in the release notes
 less addon/install.sh
 
 # 3. See exactly what it would do. Nothing is changed.
@@ -146,7 +149,7 @@ sudo bash addon/install.sh --dry-run --target Label_Printer
 sudo bash addon/install.sh --target Label_Printer
 ```
 
-The installer also checks the files against `addon/SHA256SUMS` itself and refuses to run if they don't match.
+`sha256sum -c` checks the tarball against the `.sha256` file published with that release. It has to print OK before you unpack. The installer also checks the unpacked files against `addon/SHA256SUMS` and refuses to run if they don't match.
 
 | Option | Default | |
 |---|---|---|
@@ -164,8 +167,10 @@ Remove it with `sudo bash addon/install.sh --uninstall` (add `--remove-venv` to 
 
 ### In a CUPS container (anujdatar/cups, olbat/cupsd, ...)
 
+From the same shell as the download above (`tag` is the latest release):
+
 ```bash
-docker cp cups-label-crop-0.1.0 cups:/tmp/cups-label-crop
+docker cp "cups-label-crop-${tag}" cups:/tmp/cups-label-crop
 docker exec -it cups bash /tmp/cups-label-crop/addon/install.sh --dry-run --target Label_Printer
 docker exec -it cups bash /tmp/cups-label-crop/addon/install.sh --target Label_Printer --install-deps
 ```

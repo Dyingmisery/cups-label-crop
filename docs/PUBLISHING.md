@@ -1,51 +1,49 @@
-# Publishing checklist
+# Cutting a release
 
-Nothing here has been run yet. Run these from a machine logged in to GitHub as **Dyingmisery** (`gh auth login`), in a clone of this folder.
+The image is already published and public:
 
-## 1. Create the public repo and push
+`ghcr.io/dyingmisery/cups-label-crop`
 
-```bash
-cd cups-label-crop
-gh repo create Dyingmisery/cups-label-crop --public \
-  --description "CUPS + AirPrint print server that crops Vinted/InPost/Evri A4 label sheets to 4x6 for thermal printers" \
-  --homepage "https://github.com/Dyingmisery/cups-label-crop" \
-  --source=. --remote=origin --push
-gh repo edit Dyingmisery/cups-label-crop --add-topic unraid,cups,airprint,label-printer,vinted,thermal-printer,docker
-```
+linux/amd64 and linux/arm64. Releases so far:
 
-The push to `main` starts **.github/workflows/docker.yml**: lint, an amd64 test build with the end-to-end tests, then a multi-arch (amd64 + arm64) build pushed to `ghcr.io/dyingmisery/cups-label-crop:latest`.
+| Tag | Date |
+|---|---|
+| v0.1.0 | 2026-11-24 |
+| v0.1.1 | 2026-11-30 |
 
-```bash
-gh run watch            # follow the first workflow run
-```
+Image tags in use are `latest`, `0.1`, and `0.1.1`. v0.1.0 also published image tag `0.1.0`. `latest` is published from `main`. `0.1` is published from the newest `v0.1.*` tag.
 
-## 2. Make the GHCR package public
+Use this when cutting the next release. Listing updates for Unraid Community Apps are in [CA-SUBMISSION.md](CA-SUBMISSION.md).
 
-The first push creates the package as **private**. Unraid cannot pull it until it is public:
+## What CI does
 
-1. Open https://github.com/users/Dyingmisery/packages/container/cups-label-crop/settings
-2. **Danger Zone > Change visibility > Public**, type the name to confirm.
-3. Check from any machine without logging in: `docker pull ghcr.io/dyingmisery/cups-label-crop:latest`
+[`.github/workflows/docker.yml`](../.github/workflows/docker.yml) runs on pull requests, on pushes to `main`, and on `v*` tags.
 
-(The `org.opencontainers.image.source` label links the package to the repo automatically, so the README shows on the package page.)
+Tests run first: shellcheck, `addon/SHA256SUMS` up to date, the template and profile XML, the container end-to-end tests, and the add-on safety matrix. Publishing waits until those pass. Pull requests stop after the tests.
 
-## 3. Cut a first release (optional, gives versioned tags)
+A push to `main` publishes `ghcr.io/dyingmisery/cups-label-crop:latest`.
 
-```bash
-git tag -a v0.1.0 -m "cups-label-crop 0.1.0"
-git push origin v0.1.0
-gh release create v0.1.0 --generate-notes
-```
+A `v*` tag publishes:
 
-That publishes `:0.1.0`, `:0.1` and `:sha-xxxxxxx` tags in addition to `:latest`.
+- Image tags for the full version (`0.1.2`), the major.minor (`0.1`), and a short `sha-` tag. `latest` moves when that commit is on `main`.
+- A GitHub release, created with generated notes when the release does not already exist.
+- Two release assets from `git archive`: `cups-label-crop-<tag>.tar.gz` and `cups-label-crop-<tag>.tar.gz.sha256`. The tarball unpacks to `cups-label-crop-<tag>/` (for example `cups-label-crop-v0.1.1/`).
 
-## 4. Test the published image on Unraid before submitting to CA
+The README add-on steps download those assets from [the latest release](https://github.com/Dyingmisery/cups-label-crop/releases/latest) and run `sha256sum -c` on the `.sha256` file. Keep the asset names CI writes. Leave that README block as it is when you tag.
+
+## Cut the next one
+
+From a clone with push access, after the change is on `main` and the workflow on that commit is green:
 
 ```bash
-wget -O /boot/config/plugins/dockerMan/templates-user/my-cups-label-crop.xml \
-  https://raw.githubusercontent.com/Dyingmisery/cups-label-crop/main/templates/cups-label-crop.xml
+git tag -a v0.1.2 -m "cups-label-crop 0.1.2"
+git push origin v0.1.2
 ```
 
-Docker > Add Container > Template: *cups-label-crop*. Install from the defaults, add the printer, print a real sheet.
+Use the version you are cutting. `v0.1.2` above is only the example of the next tag. Watch the tag workflow. When it finishes, that version and `0.1` are on GHCR, and the release has the tarball plus its checksum.
 
-Then follow [CA-SUBMISSION.md](CA-SUBMISSION.md).
+Edit the generated release notes when readers need an explanation. The v0.1.1 notes explain the full-size mock test label.
+
+The same checks are in the README [Development](../README.md#development) section. Run those before tagging when you want the result locally first.
+
+Unraid users pick up `latest` with the Docker Update button. The Community Apps template keeps pointing at `latest`.
