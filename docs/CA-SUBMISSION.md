@@ -1,57 +1,56 @@
-# Submitting to Unraid Community Applications
+# Updating the Community Apps listing
 
-CA submissions now go through **https://ca.unraid.net/submit/new** (sign in with your Unraid account). The site validates and scans the GitHub repo, checks for duplicates, and a moderator reviews it (usually within 48 hours). Approved apps appear after the next catalog build. Unraid's submission policy requires **a dedicated support thread on the Unraid forums**, so open that first and link it from the template.
+Unraid Community Apps accepted cups-label-crop on 2026-11-24. The app is listed. Use this when updating that listing. Cutting an image release is in [PUBLISHING.md](PUBLISHING.md).
 
-## What the repo already has
+Community Apps reads the default branch:
 
-| Requirement | File |
+| File | Role |
 |---|---|
-| Public, active GitHub repo | https://github.com/Dyingmisery/cups-label-crop |
-| OSI-approved license at the root | `LICENSE` (GPL-3.0) |
-| `ca_profile.xml` at the root with a non-empty `<Profile>` | `ca_profile.xml` |
-| One Docker template XML per app | `templates/cups-label-crop.xml` |
-| Public image the template points at | `ghcr.io/dyingmisery/cups-label-crop:latest` (public, amd64 + arm64) |
-| Icon | `assets/icon.png` (512x512), raw URL in the template and profile |
+| `templates/cups-label-crop.xml` | Docker template. `<TemplateURL>` is this file on `main`. |
+| `ca_profile.xml` | Profile at the repo root. |
+| `assets/icon.png` | Icon linked from the template and the profile. |
+| `README.md` | Linked from `<ReadMe>` in the template. |
 
-## Steps
+Edit those on `main`. The listing picks up the change on the next catalog build.
 
-1. Finish [PUBLISHING.md](PUBLISHING.md): repo public, image built, **GHCR package public**, and a clean install from the template on a real Unraid server.
-2. Open the support thread on the forum (draft below): https://forums.unraid.net/forum/47-docker-containers/ , *Start new topic*, title `[Support] cups-label-crop`.
-3. Put the thread URL in two places, commit and push:
-   - `templates/cups-label-crop.xml`: change `<Support>` to the thread URL (keep GitHub issues in the README).
-   - `ca_profile.xml`: uncomment `<Forum>` and paste the URL.
-4. Go to https://ca.unraid.net/submit/new, sign in, enter `https://github.com/Dyingmisery/cups-label-crop`.
-5. Run **Validate** and **Scan**; fix anything reported (re-run after each XML change).
-6. Submit. Watch the thread and GitHub issues; reviewers may ask questions there.
+The template image is `ghcr.io/dyingmisery/cups-label-crop:latest`. A new version tag ships through that existing line.
 
-After it is listed, template changes go live on the next CA catalog build. Bump nothing else; CA reads the XML from `main`.
+## Support and forum links
+
+Leave these as they are until a forum support thread exists:
+
+- `<Support>` in `templates/cups-label-crop.xml` is `https://github.com/Dyingmisery/cups-label-crop/issues`.
+- `<Forum>` in `ca_profile.xml` stays commented out. The placeholder comment is `https://forums.unraid.net/topic/REPLACE-WITH-SUPPORT-THREAD/`.
+
+After you have posted the thread, set `<Support>` to that URL and uncomment `<Forum>` with the same URL. Keep the GitHub issues link in the README.
 
 ## Support thread draft
 
+Post this yourself when you want a forum thread.
+
 **Title:** `[Support] cups-label-crop – print Vinted/InPost/Evri A4 labels as 4x6 on any label printer`
 
-> **cups-label-crop** is a CUPS print server with AirPrint and a "Label Crop" queue for sellers.
+> **cups-label-crop** is a CUPS print server with AirPrint and a Label Crop queue for sellers.
 >
-> Vinted (InPost, Evri, Royal Mail...) and many marketplaces send shipping labels as a PDF with the label on an A4 sheet. Print that sheet to **Label Crop** from your phone or computer and the container finds the label, crops it, turns it upright and sends a sharp 4x6 label to your thermal printer. No app, no website, no manual cropping.
+> Print a carrier A4 or Letter PDF (Vinted, InPost, Evri, and others) to **Label Crop**. The container finds the label, crops it, turns it upright, and sends a sharp 4x6 label to your thermal printer.
 >
-> - Works with any CUPS label printer: Zebra, Rollo, Munbyn, SATO, DYMO, Brother and others
-> - AirPrint built in, so it shows up on iPhone/iPad/Mac on your network
-> - Vendor drivers: drop the `.deb` in `appdata/cups-label-crop/drivers` and it is installed at every start, so it survives updates
-> - Configurable label size (4x6, 100x150 mm, 4x4...), padding and rotation
-> - amd64 and arm64 images
-> - GPL-3.0. Label detection is based on [dodopus/vinted-label-4x6](https://github.com/dodopus/vinted-label-4x6), thanks dodopus!
+> - Zebra, Rollo, Munbyn, SATO, DYMO, Brother, and other CUPS label printers
+> - AirPrint on the same network (host networking)
+> - Vendor `.deb` drivers in `appdata/cups-label-crop/drivers`, installed at every start
+> - Configurable label size (4x6, 100x150 mm, 4x4), padding, and rotation
+> - amd64 and arm64
+> - GPL-3.0. Label detection follows [dodopus/vinted-label-4x6](https://github.com/dodopus/vinted-label-4x6)
 >
 > **Setup**
-> 1. Install from CA. Keep Network = host (needed for AirPrint) and set an admin password.
-> 2. Open the WebUI (port 631) and add your label printer named `Label_Printer` (or whatever you set in *Target printer queue*). Set its default media to 4x6.
-> 3. On your phone, print the carrier's A4 PDF to **Label Crop**.
 >
-> Remote printing over Tailscale and the iOS profile are covered in the README.
+> 1. Install from Community Apps. Keep Network on host, and set an admin password.
+> 2. Open the WebUI (port 631) and add your label printer with the queue name from *Target printer queue* (default `Label_Printer`). Set its default media to 4x6.
+> 3. Print the carrier PDF to **Label Crop**.
 >
-> **Links:** GitHub: https://github.com/Dyingmisery/cups-label-crop · Releases: https://github.com/Dyingmisery/cups-label-crop/releases · Image: `ghcr.io/dyingmisery/cups-label-crop`
+> Remote printing over Tailscale is covered in the README. There is also an add-on installer for a CUPS server you already run.
 >
-> Already running CUPS somewhere else (a Pi, another container)? There is also a careful add-on installer for existing CUPS servers; see "Add-on for an existing CUPS server" in the README.
+> **Links:** https://github.com/Dyingmisery/cups-label-crop · Image: `ghcr.io/dyingmisery/cups-label-crop`
 >
-> **When asking for help, please post:** your printer model and how it is connected, the container log (`docker logs cups-label-crop`), and the job's message from the CUPS web UI (*Jobs* tab). If a label is detected wrongly, an anonymised sample PDF helps a lot. **Please do not post real labels; they contain names and addresses.**
+> When asking for help, please post the printer model and how it is connected, `docker logs cups-label-crop`, and the job message from the CUPS web UI. If a label is detected wrongly, an anonymised sample PDF helps. **Please do not post real labels; they contain names and addresses.**
 >
-> Note: if you already run another CUPS container on host networking, stop it first, as both need port 631.
+> If another CUPS container already uses host networking, stop it first. Both need port 631.
